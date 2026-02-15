@@ -1,60 +1,88 @@
 <script>
   import CryptoJS from 'crypto-js';
+
+  /** @type {string} */
   let cipherAlgorithm = 'AES';
+
+  /** @type {'encrypt' | 'decrypt'} */
   let cipherOption = 'encrypt';
+
+  /** @type {string} */
   let decryptedString = '';
+
+  /** @type {string} */
   let encryptedString = '';
+
+  /** @type {string} */
   let encodeURIComponentOfencryptedString = '';
+
+  /** @type {{ isCopied: boolean; copiedString: string }} */
   let copyBtnForDecryptedString = {
     isCopied: false,
     copiedString: ''
   };
+
+  /** @type {{ isCopied: boolean; copiedString: string }} */
   let copyBtnForEncryptedString = {
     isCopied: false,
     copiedString: ''
   };
+
+  /** @type {{ isCopied: boolean; copiedString: string }} */
   let copyBtnForEncodeUrlComponentString = {
     isCopied: false,
     copiedString: ''
   };
+
+  /** @type {string} */
   let key = '';
-  let count = 0;
-  const cipherFunction = (cipherOption) => {
-    if (encryptedString == '' && encodeURIComponentOfencryptedString != '') {
+
+  /**
+   * Encrypts or decrypts a string using the selected cipher algorithm
+   * @param {'encrypt' | 'decrypt'} option - The cipher operation to perform
+   * @returns {void}
+   */
+  const cipherFunction = (option) => {
+    if (!key) {
+      return;
+    }
+
+    if (encryptedString === '' && encodeURIComponentOfencryptedString !== '') {
       encryptedString = decodeURIComponent(encodeURIComponentOfencryptedString);
     }
+
     switch (cipherAlgorithm) {
       case 'AES':
-        if (cipherOption == 'encrypt') {
-          encryptedString = CryptoJS.AES.encrypt(
-            decryptedString,
-            key
-          ).toString();
+        if (option === 'encrypt') {
+          if (!decryptedString) return;
+          encryptedString = CryptoJS.AES.encrypt(decryptedString, key).toString();
         } else {
+          if (!encryptedString) return;
           decryptedString = CryptoJS.AES.decrypt(encryptedString, key).toString(
             CryptoJS.enc.Utf8
           );
         }
         break;
       case 'DES':
-        if (cipherOption == 'encrypt') {
-          encryptedString = CryptoJS.DES.encrypt(
-            decryptedString,
-            key
-          ).toString();
+        if (option === 'encrypt') {
+          if (!decryptedString) return;
+          encryptedString = CryptoJS.DES.encrypt(decryptedString, key).toString();
         } else {
+          if (!encryptedString) return;
           decryptedString = CryptoJS.DES.decrypt(encryptedString, key).toString(
             CryptoJS.enc.Utf8
           );
         }
         break;
       case 'Triple_DES':
-        if (cipherOption == 'encrypt') {
+        if (option === 'encrypt') {
+          if (!decryptedString) return;
           encryptedString = CryptoJS.TripleDES.encrypt(
             decryptedString,
             key
           ).toString();
         } else {
+          if (!encryptedString) return;
           decryptedString = CryptoJS.TripleDES.decrypt(
             encryptedString,
             key
@@ -62,55 +90,68 @@
         }
         break;
       default:
+        if (!decryptedString) return;
         encryptedString = CryptoJS.AES.encrypt(decryptedString, key).toString();
     }
+
     if (encryptedString !== '') {
       encodeURIComponentOfencryptedString = encodeURIComponent(encryptedString);
     }
   };
 
-  const getActionButtonText = (cipherOption) => {
-    if (cipherOption == 'encrypt') {
+  /**
+   * Returns the button text based on the cipher option
+   * @param {'encrypt' | 'decrypt'} option - The cipher option
+   * @returns {string} The button text
+   */
+  const getActionButtonText = (option) => {
+    if (option === 'encrypt') {
       return 'Encrypt';
     }
-
-    if (cipherOption == 'decrypt') {
+    if (option === 'decrypt') {
       return 'Decrypt';
     }
     return 'Action';
   };
 
+  /** Clears the encoded URL component textbox */
   const clearConflitedTextboxForEncodeUrlComponent = () => {
     encryptedString = '';
   };
 
+  /** Clears the encrypted string textbox */
   const clearConflitedTextboxForEncryptedString = () => {
     encodeURIComponentOfencryptedString = '';
   };
 
+  /**
+   * Handles cipher option selection
+   * @param {'encrypt' | 'decrypt'} option - The selected option
+   */
   const handleCipherOptionCheck = (option) => {
-    if (option == 'encrypt') {
+    if (option === 'encrypt') {
       encryptedString = '';
       encodeURIComponentOfencryptedString = '';
     }
-
-    if (option == 'decrypt') {
+    if (option === 'decrypt') {
       decryptedString = '';
     }
   };
 
+  /** Copies the encrypted string to clipboard */
   const copyTextToClipboardForEncryptedString = () => {
     if (!encryptedString) {
-      return false;
+      return;
     }
     copyBtnForEncryptedString.isCopied = true;
     copyBtnForEncryptedString.copiedString = encryptedString;
     navigator.clipboard.writeText(encryptedString);
   };
 
+  /** Copies the encoded URL component to clipboard */
   const copyTextToClipboardForencodeURIComponentOfencryptedString = () => {
     if (!encodeURIComponentOfencryptedString) {
-      return false;
+      return;
     }
     copyBtnForEncodeUrlComponentString.isCopied = true;
     copyBtnForEncodeUrlComponentString.copiedString =
@@ -118,15 +159,17 @@
     navigator.clipboard.writeText(encodeURIComponentOfencryptedString);
   };
 
+  /** Copies the decrypted string to clipboard */
   const copyTextToClipboardForDecryptedString = () => {
     if (!decryptedString) {
-      return false;
+      return;
     }
     copyBtnForDecryptedString.isCopied = true;
     copyBtnForDecryptedString.copiedString = decryptedString;
     navigator.clipboard.writeText(decryptedString);
   };
 
+  /** Resets copy button states on blur */
   const onBlurCopyTextBox = () => {
     copyBtnForEncryptedString = {
       isCopied: false,

@@ -1,20 +1,39 @@
 <script>
   import CryptoJS from 'crypto-js';
-  let cipherAlgorithm = 'AES';
+
+  /** @type {string} */
   let hashingAlgorithm = 'MD5';
+
+  /** @type {string} */
   let sha2Option = '';
+
+  /** @type {string} */
   let sha3Option = '';
+
+  /** @type {string} */
   let inputMessage = '';
+
+  /** @type {string} */
   let hashingOutput = '';
+
+  /** @type {{ sha2: boolean; sha3: boolean }} */
   let chooseMoreOptionHash = {
     sha2: false,
     sha3: false
   };
+
+  /** @type {{ isCopied: boolean; copiedString: string }} */
   let copyBtnForHashString = {
     isCopied: false,
     copiedString: ''
   };
+
+  /** Hashes the input message using the selected algorithm */
   const hashingFunction = () => {
+    if (!inputMessage) {
+      return;
+    }
+
     let algorithms = hashingAlgorithm;
     if (sha2Option) {
       algorithms = sha2Option;
@@ -22,58 +41,62 @@
     if (sha3Option) {
       algorithms = sha3Option;
     }
+
     switch (algorithms) {
       case 'MD5':
-        hashingOutput = CryptoJS.MD5(inputMessage);
+        hashingOutput = CryptoJS.MD5(inputMessage).toString();
         break;
       case 'SHA1':
-        hashingOutput = CryptoJS.SHA1(inputMessage);
+        hashingOutput = CryptoJS.SHA1(inputMessage).toString();
         break;
       case 'SHA224':
-        hashingOutput = CryptoJS.SHA224(inputMessage);
+        hashingOutput = CryptoJS.SHA224(inputMessage).toString();
         break;
       case 'SHA384':
-        hashingOutput = CryptoJS.SHA384(inputMessage);
+        hashingOutput = CryptoJS.SHA384(inputMessage).toString();
         break;
       case 'SHA256':
-        hashingOutput = CryptoJS.SHA256(inputMessage);
+        hashingOutput = CryptoJS.SHA256(inputMessage).toString();
         break;
       case 'SHA512':
-        hashingOutput = CryptoJS.SHA512(inputMessage);
+        hashingOutput = CryptoJS.SHA512(inputMessage).toString();
         break;
       case 'SHA3224':
-        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 224 });
+        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 224 }).toString();
         break;
       case 'SHA3256':
-        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 256 });
+        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 256 }).toString();
         break;
       case 'SHA3384':
-        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 384 });
+        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 384 }).toString();
         break;
       case 'SHA3512':
-        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 512 });
+        hashingOutput = CryptoJS.SHA3(inputMessage, { outputLength: 512 }).toString();
         break;
       case 'RIPEMD160':
-        hashingOutput = CryptoJS.RIPEMD160(inputMessage);
+        hashingOutput = CryptoJS.RIPEMD160(inputMessage).toString();
         break;
       default:
         hashingOutput = '';
     }
   };
 
+  /** Returns the action button text */
   const getActionButtonText = () => {
     return 'Hash';
   };
 
+  /** Copies the hash output to clipboard */
   const copyTextToClipboardForHashString = () => {
     if (!hashingOutput) {
-      return false;
+      return;
     }
     copyBtnForHashString.isCopied = true;
     copyBtnForHashString.copiedString = hashingOutput;
     navigator.clipboard.writeText(hashingOutput);
   };
 
+  /** Resets copy button state on blur */
   const onBlurCopyTextBox = () => {
     copyBtnForHashString = {
       isCopied: false,
@@ -81,6 +104,7 @@
     };
   };
 
+  /** Clears all more option selections and output */
   const clearMoreOptionBox = () => {
     sha2Option = '';
     sha3Option = '';
@@ -91,11 +115,13 @@
     };
   };
 
+  /** Shows SHA-2 variant options */
   const showMoreOptionForSha2 = () => {
     clearMoreOptionBox();
     chooseMoreOptionHash.sha2 = true;
   };
 
+  /** Shows SHA-3 variant options */
   const showMoreOptionForSha3 = () => {
     clearMoreOptionBox();
     chooseMoreOptionHash.sha3 = true;
