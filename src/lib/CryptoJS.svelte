@@ -1,6 +1,8 @@
 <script>
   import Ciphers from './Ciphers.svelte';
   import Hashing from './Hashing.svelte';
+
+  /** @type {'ciphers' | 'hashing'} */
   let hashingOrCiphers = 'ciphers';
 </script>
 

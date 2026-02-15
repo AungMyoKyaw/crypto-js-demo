@@ -5,11 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run build:vite",
-    "build:vite": "vite build && npm run build:babel",
-    "build:babel": "babel dist/assets -d dist/assets",
+    "build": "vite build && babel dist/assets -d dist/assets",
     "preview": "vite preview",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "lint": "prettier --check ."
   },
   "devDependencies": {
     "@babel/cli": "^7.19.3",
